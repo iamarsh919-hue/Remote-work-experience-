@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Remote Dev Life - Interactive Experience</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            background: #0f172a;
+        }
+        
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(59, 130, 246, 0.6); }
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes type {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+        
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+        
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .animate-slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        .typing-cursor::after {
+            content: '|';
+            animation: blink 1s infinite;
+            color: #60a5fa;
+        }
+        
+        /* Glassmorphism */
+        .glass {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .glass-strong {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Code Editor Syntax Highlighting */
+        .code-keyword { color: #c678dd; }
+        .code-function { color: #61afef; }
+        .code-string { color: #98c379; }
+        .code-comment { color: #5c6370; font-style: italic; }
+        .code-number { color: #d19a66; }
+        
+        /* Window Controls */
+        .window-btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+        .window-btn:hover {
+            transform: scale(1.2);
+        }
+        
+        /* Notification Badge */
+        .notification-badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            width: 8px;
+            height: 8px;
+            background: #ef4444;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.5; }
+        }
+        
+        /* Glitch Effect */
+        .glitch {
+            position: relative;
+        }
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .glitch::before {
+            left: 2px;
+            text-shadow: -1px 0 #ff00c1;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 5s infinite linear alternate-reverse;
+        }
+        .glitch::after {
+            left: -2px;
+            text-shadow: -1px 0 #00fff9;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim2 5s infinite linear alternate-reverse;
+        }
+        
+        @keyframes glitch-anim {
+            0% { clip: rect(30px, 9999px, 10px, 0); }
+            20% { clip: rect(80px, 9999px, 90px, 0); }
+            40% { clip: rect(10px, 9999px, 50px, 0); }
+            60% { clip: rect(40px, 9999px, 20px, 0); }
+            80% { clip: rect(70px, 9999px, 30px, 0); }
+            100% { clip: rect(20px, 9999px, 60px, 0); }
+        }
+        
+        @keyframes glitch-anim2 {
+            0% { clip: rect(60px, 9999px, 30px, 0); }
+            20% { clip: rect(20px, 9999px, 70px, 0); }
+            40% { clip: rect(90px, 9999px, 10px, 0); }
+            60% { clip: rect(30px, 9999px, 40px, 0); }
+            80% { clip: rect(50px, 9999px, 80px, 0); }
+            100% { clip: rect(10px, 9999px, 50px, 0); }
+        }
+        
+        /* Particle Background */
+        .particle {
+            position: absolute;
+            background: rgba(59, 130, 246, 0.3);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        
+        /* Terminal Cursor */
+        .terminal-cursor {
+            display: inline-block;
+            width: 8px;
+            height: 16px;
+            background: #4ade80;
+            animation: blink 1s infinite;
+            vertical-align: middle;
+        }
+        
+        /* Coffee Steam */
+        .steam {
+            position: absolute;
+            width: 4px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            filter: blur(4px);
+            animation: steam-rise 3s infinite;
+        }
+        
+        @keyframes steam-rise {
+            0% { transform: translateY(0) scaleX(1); opacity: 0; }
+            50% { opacity: 0.6; }
+            100% { transform: translateY(-40px) scaleX(2); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-200 h-screen w-screen overflow-hidden relative">
+
+    <!-- Dynamic Background -->
+    <div id="particles" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
+    
+    <!-- Ambient Gradient -->
+    <div class="absolute inset-0 bg-gradient-to-br from-slate-900 via-blue-950/30 to-slate-900 pointer-events-none"></div>
+
+    <!-- Main Container -->
+    <div class="relative z-10 h-full flex flex-col">
+        
+        <!-- Top Bar / Status -->
+        <div class="glass h-8 flex items-center justify-between px-4 text-xs border-b border-white/5">
+            <div class="flex items-center gap-4">
+                <span class="text-blue-400 font-bold"><i class="fas fa-code mr-2"></i>DEV_ENV</span>
+                <span id="clock" class="text-slate-400 font-mono"></span>
+                <span class="text-slate-500">|</span>
+                <span class="text-green-400 flex items-center gap-1">
+                    <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                    Online
+                </span>
+            </div>
+            <div class="flex items-center gap-4 text-slate-400">
+                <span class="hover:text-white cursor-pointer transition"><i class="fas fa-wifi"></i></span>
+                <span class="hover:text-white cursor-pointer transition"><i class="fas fa-battery-three-quarters text-green-400"></i> 87%</span>
+                <span class="hover:text-white cursor-pointer transition"><i class="fas fa-volume-up"></i></span>
+                <span class="hover:text-white cursor-pointer transition"><i class="fas fa-sun"></i></span>
+            </div>
+        </div>
+
+        <!-- Main Workspace -->
+        <div class="flex-1 flex overflow-hidden">
+            
+            <!-- Sidebar -->
+            <div class="w-16 glass border-r border-white/5 flex flex-col items-center py-4 gap-4 z-20">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-lg cursor-pointer hover:scale-110 transition transform">
+                    <i class="fas fa-user text-white"></i>
+                </div>
+                
+                <div class="w-8 h-px bg-white/10 my-2"></div>
+                
+                <button onclick="switchApp('code')" class="app-icon w-12 h-12 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center hover:bg-blue-500/30 transition relative group">
+                    <i class="fas fa-code text-lg"></i>
+                    <div class="notification-badge"></div>
+                    <span class="absolute left-14 bg-slate-800 px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none">VS Code</span>
+                </button>
+                
+                <button onclick="switchApp('terminal')" class="app-icon w-12 h-12 rounded-xl bg-slate-700/30 text-slate-400 flex items-center justify-center hover:bg-slate-700/50 transition relative group">
+                    <i class="fas fa-terminal text-lg"></i>
+                    <span class="absolute left-14 bg-slate-800 px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none">Terminal</span>
+                </button>
+                
+                <button onclick="switchApp('slack')" class="app-icon w-12 h-12 rounded-xl bg-slate-700/30 text-slate-400 flex items-center justify-center hover:bg-purple-500/30 hover:text-purple-400 transition relative group">
+                    <i class="fab fa-slack text-lg"></i>
+                    <div class="notification-badge hidden" id="slack-badge"></div>
+                    <span class="absolute left-14 bg-slate-800 px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none">Slack</span>
+                </button>
+                
+                <button onclick="switchApp('browser')" class="app-icon w-12 h-12 rounded-xl bg-slate-700/30 text-slate-400 flex items-center justify-center hover:bg-orange-500/30 hover:text-orange-400 transition relative group">
+                    <i class="fab fa-chrome text-lg"></i>
+                    <span class="absolute left-14 bg-slate-800 px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none">Chrome</span>
+                </button>
+                
+                <div class="flex-1"></div>
+                
+                <button onclick="toggleMusic()" id="music-btn" class="w-12 h-12 rounded-xl bg-slate-700/30 text-slate-400 flex items-center justify-center hover:bg-pink-500/30 hover:text-pink-400 transition">
+                    <i class="fas fa-music"></i>
+                </button>
+            </div>
+
+            <!-- Content Area -->
+            <div class="flex-1 relative overflow-hidden">
+                
+                <!-- VS Code Window -->
+                <div id="code-window" class="absolute inset-4 glass-strong rounded-xl flex flex-col shadow-2xl animate-slide-in">
+                    <!-- Window Header -->
+                    <div class="h-10 bg-slate-800/50 rounded-t-xl flex items-center px-4 justify-between border-b border-white/5">
+                        <div class="flex items-center gap-2">
+                            <div class="window-btn bg-red-500/80 hover:bg-red-500"></div>
+                            <div class="window-btn bg-yellow-500/80 hover:bg-yellow-500"></div>
+                            <div class="window-btn bg-green-500/80 hover:bg-green-500"></div>
+                        </div>
+                        <div class="text-xs text-slate-400 font-mono">src/components/Dashboard.tsx - Visual Studio Code</div>
+                        <div class="flex items-center gap-3 text-slate-400">
+                            <i class="fas fa-split text-xs hover:text-white cursor-pointer"></i>
+                            <i class="fas fa-ellipsis-h text-xs hover:text-white cursor-pointer"></i>
+                        </div>
+                    </div>
+                    
+                    <!-- Editor Body -->
+                    <div class="flex-1 flex overflow-hidden">
+                        <!-- Explorer -->
+                        <div class="w-64 bg-slate-900/30 border-r border-white/5 p-4 hidden md:block">
+                            <div class="text-xs font-bold text-slate-400 mb-3 uppercase tracking-wider">Explorer</div>
+                            <div class="space-y-1 text-sm">
+                                <div class="flex items-center gap-="space-y-1 text-sm">
+                                <div class="flex items-center gap-2 text-slate-300 hover:bg-white/5 p-1 rounded cursor-pointer">
+                                    <i class="fas fa-chevron-down text-xs"></i>
+                                    <span>my-project</span>
+                                </div>
+                                <div class="pl-6 space-y-1">
+                                    <div class="flex items-center gap-2 text-slate-400 hover:bg-white/5 p-1 rounded cursor-pointer">
+                                        <i class="fas fa-folder text-yellow-500/70 text-xs"></i>
+                                        <span>node_modules</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-slate-400 hover:bg-white/5 p-1 rounded cursor-pointer">
+                                        <i class="fas fa-folder text-blue-400/70 text-xs"></i>
+                                        <span>src</span>
+                                    </div>
+                                    <div class="pl-4 space-y-1">
+                                        <div class="flex items-center gap-2 text-blue-300 bg-blue-500/10 p-1 rounded cursor-pointer border-l-2 border-blue-500">
+                                            <i class="fab fa-react text-blue-400 text-xs"></i>
+                                            <span>Dashboard.tsx</span>
+                                        </div>
+                                        <div class="flex items-center gap-2 text-slate-400 hover:bg-white/5 p-1 rounded cursor-pointer">
+                                            <i class="fab fa-react text-blue-400 text-xs"></i>
+                                            <span>Header.tsx</span>
+                                        </div>
+                                        <div class="flex items-center gap-2 text-slate-400 hover:bg-white/5 p-1 rounded cursor-pointer">
+                                            <i class="fas fa-file-code text-yellow-400 text-xs"></i>
+                                            <span>utils.ts</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-slate-400 hover:bg-white/5 p-1 rounded cursor-pointer">
+                                        <i class="fas fa-cog text-slate-500 text-xs"></i>
+                                        <span>package.json</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Code Area -->
+                        <div class="flex-1 flex flex-col bg-slate-950/30">
+                            <!-- Tabs -->
+                            <div class="flex bg-slate-800/30 border-b border-white/5">
+                                <div class="px-4 py-2 bg-slate-700/30 border-t-2 border-blue-500 text-xs flex items-center gap-2 text-slate-200">
+                                    <i class="fab fa-react text-blue-400"></i>
+                                    Dashboard.tsx
+                                    <i class="fas fa-times ml-2 hover:text-red-400 cursor-pointer"></i>
+                                </div>
+                                <div class="px-4 py-2 text-xs flex items-center gap-2 text-slate-500 hover:bg-white/5 cursor-pointer">
+                                    <i class="fas fa-file-code text-yellow-600"></i>
+                                    styles.css
+                                </div>
+                            </div>
+                            
+                            <!-- Code Content -->
+                            <div class="flex-1 p-4 overflow-auto font-mono text-sm leading-6 relative" id="code-editor">
+                                <div class="absolute left-0 top-4 bottom-0 w-12 text-right pr-4 text-slate-600 select-none text-xs leading-6">
+                                    1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>10<br>11<br>12<br>13<br>14<br>15
+                                </div>
+                                <div class="pl-8" id="typing-area">
+                                    <span class="code-keyword">import</span> React, { <span class="code-function">useState</span>, <span class="code-function">useEffect</span> } <span class="code-keyword">from</span> <span class="code-string">'react'</span>;<br>
+                                    <span class="code-keyword">import</span> { <span class="code-function">motion</span> } <span class="code-keyword">from</span> <span class="code-string">'framer-motion'</span>;<br>
+                                    <br>
+                                    <span class="code-keyword">interface</span> <span class="code-function">Props</span> {<br>
+                                    &nbsp;&nbsp;<span class="code-function">userId</span>: <span class="code-keyword">string</span>;<br>
+                                    &nbsp;&nbsp;<span class="code-function">theme</span>: <span class="code-string">'dark'</span> | <span class="code-string">'light'</span>;<br>
+                                    }<br>
+                                    <br>
+                                    <span class="code-keyword">export const</span> <span class="code-function">Dashboard</span>: React.<span class="code-function">FC</span>&lt;<span class="code-function">Props</span>&gt; = ({ <span class="code-function">userId</span>, <span class="code-function">theme</span> }) => {<br>
+                                    &nbsp;&nbsp;<span class="code-keyword">const</span> [<span class="code-function">data</span>, <span class="code-function">setData</span>] = <span class="code-function">useState</span>&lt;<span class="code-keyword">any</span>&gt;(<span class="code-keyword">null</span>);<br>
+                                    &nbsp;&nbsp;<span class="code-keyword">const</span> [<span class="code-function">loading</span>, <span class="code-function">setLoading</span>] = <span class="code-function">useState</span>(<span class="code-keyword">true</span>);<br>
+                                    <br>
+                                    &nbsp;&nbsp;<span class="code-function">useEffect</span>(() => {<br>
+                                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="code-comment">// Fetch user data</span><br>
+                                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="code-function">fetchData</span>();<br>
+                                    &nbsp;&nbsp;}, []);<span class="typing-cursor"></span>
+                                </div>
+                            </div>
+                            
+                            <!-- Terminal Panel -->
+                            <div class="h-32 bg-slate-900/80 border-t border-white/5 p-3 font-mono text-xs overflow-auto" id="terminal-output">
+                                <div class="text-green-400">➜  my-project git:(main) <span class="text
